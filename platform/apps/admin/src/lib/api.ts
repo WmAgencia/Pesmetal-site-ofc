@@ -1,4 +1,6 @@
-export const API_URL = process.env.NEXT_PUBLIC_API_URL || 'https://pesmetal-api-production.up.railway.app';
+// Route browser requests through the panel domain (Next.js rewrite to live Railway API).
+// Do not use NEXT_PUBLIC_API_URL here: the production Vercel value still points to a retired service.
+export const API_URL = '/api/backend';
 
 interface CacheEntry { data: any; ts: number }
 const cache = new Map<string, CacheEntry>();
