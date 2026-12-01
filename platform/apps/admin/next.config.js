@@ -1,6 +1,13 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   images: { unoptimized: true },
+  // Same-origin backend proxy: avoids CORS failures and stale browser-facing Railway URLs.
+  async rewrites() {
+    return [{
+      source: '/api/backend/:path*',
+      destination: 'https://pesmetal-api-production.up.railway.app/:path*',
+    }]
+  },
   async redirects() {
     return [
       { source: '/leads', destination: '/kanban', permanent: true },
