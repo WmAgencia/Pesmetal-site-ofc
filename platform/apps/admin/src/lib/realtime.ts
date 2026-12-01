@@ -18,9 +18,7 @@ let started = false
 let isVisible = true
 
 function getAPI() {
-  return (typeof window !== 'undefined' && (window as any).__NEXT_PUBLIC_API_URL)
-    || process.env.NEXT_PUBLIC_API_URL
-    || 'https://pesmetal-api-production.up.railway.app'
+  return '/api/backend'
 }
 
 async function poll() {
