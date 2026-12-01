@@ -67,7 +67,9 @@ export default function ConversaInspector({
       if (cancelled) return
       const val = (n: number): any => results[n].status === 'fulfilled' ? (results[n] as PromiseFulfilledResult<any>).value : {}
       const all = [...(val(0).quotes || []), ...(val(1).quotes || [])]
-      setQuotes(Array.from(new Map(all.filter((q: any) => q.id).map((q: any) => [q.id, q])).values())
+      const quotesById = new Map<string, any>()
+      all.forEach((q: any) => { if (q?.id) quotesById.set(String(q.id), q) })
+      setQuotes(Array.from(quotesById.values())
         .filter((q: any) => q.status !== 'deleted')
         .sort((a: any, b: any) => String(b.created_at).localeCompare(String(a.created_at))))
       setAgenda((val(2).appointments || []).sort((a: any, b: any) =>
