@@ -52,6 +52,11 @@ export default function ConversaInspector({
     if (!token) return
     setLoading(true)
     setError('')
+    setQuotes([])
+    setAgenda([])
+    setClient(null)
+    setAppointmentOpen(false)
+    setClientOpen(false)
     const calls = [
       api('/quotes?conversation_id=' + encodeURIComponent(convId), {}, token),
       contactId ? api('/quotes?contact_id=' + encodeURIComponent(contactId), {}, token) : Promise.resolve({ quotes: [] }),
@@ -206,7 +211,7 @@ export default function ConversaInspector({
       </>}
       {tab === 'client' && <>
         <div className="pm-inspector-head"><h3>Detalhes do cliente</h3>
-          <button type="button" className="btn btn-ghost btn-sm" onClick={editClient}><UserRound size={13} /> {contactId ? 'Editar cliente' : 'Criar cliente'}</button>
+          <button type="button" className="btn btn-ghost btn-sm" disabled={!contactId} onClick={editClient}><UserRound size={13} /> {contactId ? 'Editar cliente' : 'Contato indisponível'}</button>
         </div>
         <div className="pm-inspector-list">
           {contactFields.map((field, i) => <div key={field} className="pm-client-field">
@@ -214,6 +219,19 @@ export default function ConversaInspector({
           </div>)}
           <div className="pm-client-field"><small>Origem</small><span>{conversation?.lead_source || 'WhatsApp'}</span></div>
           <div className="pm-client-field"><small>Etapa</small><span>{conversation?.stage_name || '—'}</span></div>
+          {([
+            ['Campanha Meta', conversation?.campaign || conversation?.utm_campaign],
+            ['Anúncio', conversation?.ad_name],
+            ['Conjunto de anúncios', conversation?.adset],
+            ['UTM Source', conversation?.utm_source],
+            ['UTM Medium', conversation?.utm_medium],
+            ['UTM Content', conversation?.utm_content],
+            ['fbclid', conversation?.fbclid],
+            ['Status do atendimento', conversation?.status],
+            ['Status da automação', conversation?.automation_status],
+          ] as Array<[string, any]>).filter(([, value]) => !!value).map(([label, value]) => (
+            <div className="pm-client-field" key={label}><small>{label}</small><span>{String(value)}</span></div>
+          ))}
         </div>
       </>}
       {loading && <p className="pm-side-empty">Carregando informações...</p>}
