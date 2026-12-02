@@ -724,9 +724,6 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
   pointer-events: none; z-index: 60; box-shadow: 0 4px 14px #0002;
 }
 .pm-mobile-sidebar-backdrop { display: none; }
-@media (min-width: 769px) {
-  .pm-compact-shell .content { max-width: none; }
-}
 @media (max-width: 768px) {
   .pm-compact-shell { grid-template-columns: minmax(0,1fr); }
   .pm-icon-sidebar.sidebar { left: -64px; height: 100dvh; z-index: 60; }
