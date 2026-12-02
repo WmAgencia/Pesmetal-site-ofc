@@ -41,6 +41,17 @@ export default function AppShell({ children, title }: { children: React.ReactNod
   const [user, setU] = useState<any>(null)
   const [pathname, setPathname] = useState('')
   const [sidebarOpen, setSidebarOpen] = useState(false)
+  const [navTooltip, setNavTooltip] = useState<{ label: string; x: number; y: number } | null>(null)
+  const showNavTooltip = (label: string, element: HTMLElement) => {
+    const rect = element.getBoundingClientRect()
+    setNavTooltip({ label, x: rect.right + 11, y: rect.top + rect.height / 2 })
+  }
+  const hideNavTooltip = () => setNavTooltip(null)
+  useEffect(() => {
+    const hide = () => setNavTooltip(null)
+    window.addEventListener('resize', hide)
+    return () => window.removeEventListener('resize', hide)
+  }, [])
 
   // Notificações
   const [notifications, setNotifications] = useState<Notification[]>([])
@@ -112,18 +123,18 @@ export default function AppShell({ children, title }: { children: React.ReactNod
   }
 
   return (
-    <div className="app">
-      <aside className={cn('sidebar', sidebarOpen && 'open')}>
-        <div className="logo">
+    <div className="app pm-compact-shell">
+      <aside className={cn('sidebar pm-icon-sidebar', sidebarOpen && 'open')} aria-label="Menu principal">
+        <div className="logo" aria-label="PESMETAL — Painel comercial">
           <div className="badge">P</div>
           <div>
             <div className="name">PESMETAL</div>
             <div className="sub">PAINEL COMERCIAL</div>
           </div>
         </div>
-        <nav className="flex-1 overflow-y-auto">
+        <nav className="pm-icon-nav" aria-label="Seções do sistema" onScroll={hideNavTooltip}>
           {NAV.map((s) => (
-            <div key={s.section}>
+            <div key={s.section} className="pm-nav-group">
               <div className="nav-section">{s.section}</div>
               {s.items.map((it) => {
                 const Icon = it.icon
@@ -133,10 +144,16 @@ export default function AppShell({ children, title }: { children: React.ReactNod
                     href={it.path}
                     prefetch={true}
                     className={cn('nav-item', pathname === it.path && 'active')}
-                    onClick={() => { setPathname(it.path); setSidebarOpen(false) }}
+                    aria-label={it.label}
+                    aria-current={pathname === it.path ? 'page' : undefined}
+                    onMouseEnter={(e) => showNavTooltip(it.label, e.currentTarget)}
+                    onMouseLeave={hideNavTooltip}
+                    onFocus={(e) => showNavTooltip(it.label, e.currentTarget)}
+                    onBlur={hideNavTooltip}
+                    onClick={() => { setPathname(it.path); setSidebarOpen(false); hideNavTooltip() }}
                   >
-                    <Icon className="icon" />
-                    {it.label}
+                    <Icon className="icon" aria-hidden="true" />
+                    <span className="pm-nav-label">{it.label}</span>
                   </Link>
                 )
               })}
@@ -144,23 +161,24 @@ export default function AppShell({ children, title }: { children: React.ReactNod
           ))}
         </nav>
         <div className="sidebar-footer">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-text-dim">v2.0</span>
-            <span className="badge badge-success text-[10px]">online</span>
-          </div>
-          <button onClick={logout} className="flex items-center gap-2 text-text-dim hover:text-text w-full">
-            <LogOut size={14} />
-            Sair
+          <button type="button" onClick={logout} className="nav-item pm-nav-logout"
+            aria-label="Sair" onMouseEnter={(e) => showNavTooltip('Sair', e.currentTarget)}
+            onMouseLeave={hideNavTooltip} onFocus={(e) => showNavTooltip('Sair', e.currentTarget)} onBlur={hideNavTooltip}>
+            <LogOut className="icon" aria-hidden="true" />
           </button>
         </div>
+        {navTooltip && <div className="pm-nav-tooltip" role="tooltip" style={{ left: navTooltip.x, top: navTooltip.y }}>{navTooltip.label}</div>}
       </aside>
+      {sidebarOpen && <button type="button" className="pm-mobile-sidebar-backdrop" aria-label="Fechar menu" onClick={() => { setSidebarOpen(false); hideNavTooltip() }} />}
 
       <div className="main">
         <div className="header">
           <div className="flex items-center gap-3">
             <button
               className="md:hidden w-9 h-9 rounded-md hover:bg-bg-2 flex items-center justify-center"
-              onClick={() => setSidebarOpen(!sidebarOpen)}
+              aria-label={sidebarOpen ? 'Fechar menu' : 'Abrir menu'}
+              aria-expanded={sidebarOpen}
+              onClick={() => { setSidebarOpen(!sidebarOpen); hideNavTooltip() }}
             >
               ☰
             </button>
