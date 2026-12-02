@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation'
 import AppShell from '@/components/AppShell'
 import ConversaInspector from '@/components/ConversaInspector'
 import { api, getToken, getUser, API_URL } from '@/lib/api'
-import { MessageSquarePlus, Pencil, RefreshCw, Search, Send, FileText, Paperclip } from 'lucide-react'
+import { MessageSquarePlus, Pencil, RefreshCw, Search, Send, Paperclip } from 'lucide-react'
 
 const PAGE = 50
 
@@ -587,7 +587,7 @@ export default function ConversasPage() {
           </div>
         </div>
       )}
-      <div className="conv-grid">
+      <div className="conv-grid pm-guinda-layout">
         {/* ===== LISTA ===== */}
         <div className="card conv-col-list">
           <div className="conv-toolbar">
@@ -704,19 +704,6 @@ export default function ConversasPage() {
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
-                  <button
-                    className="btn btn-ghost btn-sm"
-                    title="Gerar orçamento"
-                    onClick={() => {
-                      const name = encodeURIComponent(displayName(active))
-                      const phone = encodeURIComponent(active.contact_phone || '')
-                      const cid = active.contact_id || ''
-                      const cvid = active.id || ''
-                      router.push(`/orcamentos?novo=1&contact_id=${cid}&contact_name=${name}&contact_phone=${phone}&conversation_id=${cvid}`)
-                    }}
-                  >
-                    <FileText size={14} /> Orçamento
-                  </button>
                   <button className="btn btn-ghost btn-sm" onClick={takeover}>Assumir humano</button>
                 {active.status === 'human' && <button className="btn btn-primary btn-sm" onClick={finalizar}>Finalizar atendimento</button>}
                 </div>
@@ -848,14 +835,11 @@ export default function ConversasPage() {
           )}
         </div>
 
-        {/* ===== PAINEL LATERAL GUINDASILVA: ORÇAMENTOS / AGENDA / DETALHES ===== */}
+        {/* ===== PAINEL LATERAL GUINDASILVA: ENVIOS RÁPIDOS / DETALHES DO CLIENTE ===== */}
         <div className="card conv-col-details">
           {active ? <ConversaInspector
             conversation={active}
-            onUpdated={(patch) => {
-              setActive((a: any) => a ? { ...a, ...patch } : a)
-              setConvs((prev: any[]) => prev.map((c: any) => c.id === active.id ? { ...c, ...patch } : c))
-            }}
+            onSent={() => setReloadTick(n => n + 1)}
           /> : <div className="empty conv-empty fill"><div className="icon">👤</div></div>}
         </div>
       </div>
