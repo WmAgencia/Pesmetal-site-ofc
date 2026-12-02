@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation'
 import AppShell from '@/components/AppShell'
 import ConversaInspector from '@/components/ConversaInspector'
 import { api, getToken, getUser, API_URL } from '@/lib/api'
-import { MessageSquarePlus, Pencil, RefreshCw, Search, Send, Paperclip } from 'lucide-react'
+import { MessageSquarePlus, Pencil, RefreshCw, Search, Send, FileText, Paperclip } from 'lucide-react'
 
 const PAGE = 50
 
